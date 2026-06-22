@@ -255,19 +255,39 @@ export default class CWA {
     #WindDirection(value) {
         const direction = this.#Value(value);
         const number = Number.parseInt(direction, 10);
-        if (Number.isFinite(number)) return number;
+        // CWA 用 "-99" 表示缺測;Number.parseInt("-99") = -99 是 finite 數字,會誤判為「北風」
+        if (Number.isFinite(number) && number > -99) return number;
         const map = { 北: 0, 東北: 45, 東: 90, 東南: 135, 南: 180, 西南: 225, 西: 270, 西北: 315 };
         return map[direction];
     }
 
     #Visibility(value) {
-        const visibility = this.#Number(value);
-        return visibility ? visibility * 1000 : undefined;
+        // CWA VisibilityDescription 為帶前綴或範圍字串(例:"21-30"、">30"、"<1"),
+        // Number.parseFloat 對後兩者會回傳 NaN 造成資料丟失;改為手動解析並取上限(保守值)
+        const raw = this.#Value(value);
+        if (typeof raw !== "string") return undefined;
+        const trimmed = raw.trim();
+        if (!trimmed || trimmed === "-99") return undefined;
+        if (trimmed.startsWith(">")) {
+            const n = Number.parseFloat(trimmed.slice(1));
+            return Number.isFinite(n) ? n * 1000 : undefined;
+        }
+        if (trimmed.startsWith("<")) {
+            const n = Number.parseFloat(trimmed.slice(1));
+            return Number.isFinite(n) ? n * 1000 : undefined;
+        }
+        const range = trimmed.split("-").map(Number.parseFloat);
+        if (range.length === 2 && range.every(Number.isFinite)) return Math.max(...range) * 1000;
+        const single = Number.parseFloat(trimmed);
+        return Number.isFinite(single) && single > -99 ? single * 1000 : undefined;
     }
 
     #ToTimestamp(value) {
+        if (typeof value !== "string") return undefined;
         const timestamp = Date.parse(value);
-        return Number.isFinite(timestamp) ? (timestamp / 1000) | 0 : undefined;
+        // V8 對非日期字串(如 CWA 缺測 sentinel "-99")會 fallback 到 1998-12-31,
+        // 透過下限 946684800000 (2000-01-01) 排除;CWA OpenData 自 2020 後才上線,合理
+        return Number.isFinite(timestamp) && timestamp >= 946684800000 ? (timestamp / 1000) | 0 : undefined;
     }
 
     #TaipeiDateKey(timestamp) {
