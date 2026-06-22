@@ -27,6 +27,10 @@ export default function providerNameToLogo(providerName, version) {
         case "和风天气":
             providerLogo = `https://weatherkit.apple.com/assets/${version}/QWeather.png`;
             break;
+        case "CWA":
+        case "中央氣象署":
+            providerLogo = "https://www.cwa.gov.tw/V8/assets/img/logo.svg";
+            break;
         case "The Weather Channel":
             providerLogo = `https://weatherkit.apple.com/assets/${version}/TWC.png`;
             break;

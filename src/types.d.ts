@@ -51,10 +51,11 @@ export interface Settings {
          * - `'WeatherKit'` - WeatherKit（不替换）
          * - `'ColorfulClouds'` - 彩云天气
          * - `'QWeather'` - 和风天气
+         * - `'CWA'` - 中央氣象署
          *
-         * @defaultValue "ColorfulClouds"
+         * @defaultValue "CWA"
          */
-        Provider?: "WeatherKit" | "ColorfulClouds" | "QWeather";
+        Provider?: "WeatherKit" | "ColorfulClouds" | "QWeather" | "CWA";
     };
     NextHour?: {
         /**
@@ -307,6 +308,26 @@ export interface Settings {
              * @defaultValue ""
              */
             Token?: string;
+        };
+        CWA?: {
+            /**
+             * [API] 中央氣象署主機
+             *
+             * @defaultValue "opendata.cwa.gov.tw"
+             */
+            Host?: string;
+            /**
+             * [API] 中央氣象署授權碼
+             *
+             * @defaultValue ""
+             */
+            Token?: string;
+            Datasets?: {
+                /** @defaultValue "O-A0003-001" */
+                Current?: string;
+                /** @defaultValue "F-D0047-089" */
+                Forecast?: string;
+            };
         };
         WAQI?: {
             /**

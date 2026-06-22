@@ -74,7 +74,7 @@ const dataSets: Arg[] = [
 const weatherReplace: Arg = {
     key: "Weather.Replace",
     name: "[天气] 替换范围",
-    defaultValue: ["CN"],
+    defaultValue: ["TW"],
     type: "array",
     description: "正则表达式，只替换指定地区的天气。",
 };
@@ -82,11 +82,12 @@ const weatherReplace: Arg = {
 const weatherProvider: Arg = {
     key: "Weather.Provider",
     name: "[天气] 数据源",
-    defaultValue: "ColorfulClouds",
+    defaultValue: "CWA",
     type: "string",
     options: [
         { key: "WeatherKit", label: "WeatherKit（不替换）" },
         { key: "ColorfulClouds", label: "彩云天气" },
+        { key: "CWA", label: "中央氣象署" },
         { key: "QWeather", label: "和风天气" },
     ],
     description: "使用选定的数据源替换天气数据。",
@@ -269,6 +270,38 @@ export const calculate = [calculateAlgorithm];
 const calculateFull = [calculateAlgorithm, calculateAllowOverRange];
 
 export const api: Arg[] = [
+    {
+        key: "API.CWA.Token",
+        name: "[API] 中央氣象署授權碼",
+        defaultValue: "",
+        type: "string",
+        placeholder: "CWA-XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX",
+        description: "中央氣象署開放資料平臺 Authorization 授權碼",
+    },
+    {
+        key: "API.CWA.Host",
+        name: "[API] 中央氣象署主機",
+        defaultValue: "opendata.cwa.gov.tw",
+        type: "string",
+        placeholder: "opendata.cwa.gov.tw",
+        description: "中央氣象署開放資料 API 使用的主機名",
+    },
+    {
+        key: "API.CWA.Datasets.Current",
+        name: "[API] 中央氣象署觀測資料集",
+        defaultValue: "O-A0003-001",
+        type: "string",
+        placeholder: "O-A0003-001",
+        description: "目前天氣使用的中央氣象署觀測資料集",
+    },
+    {
+        key: "API.CWA.Datasets.Forecast",
+        name: "[API] 中央氣象署預報資料集",
+        defaultValue: "F-D0047-089",
+        type: "string",
+        placeholder: "F-D0047-089",
+        description: "逐時與逐日預報使用的中央氣象署預報資料集",
+    },
     {
         key: "API.ColorfulClouds.Token",
         name: "[API] 彩云天气令牌",

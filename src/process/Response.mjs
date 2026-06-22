@@ -6,6 +6,7 @@ import WeatherKit2 from "../class/WeatherKit2.mjs";
 import parseWeatherKitURL from "../function/parseWeatherKitURL.mjs";
 import providerNameToLogo from "../function/providerNameToLogo.mjs";
 import ColorfulClouds from "../class/ColorfulClouds.mjs";
+import CWA from "../class/CWA.mjs";
 import QWeather from "../class/QWeather.mjs";
 import WAQI from "../class/WAQI.mjs";
 import Weather from "../class/Weather.mjs";
@@ -87,6 +88,7 @@ export async function Response($request, $response) {
                                 const parameters = parseWeatherKitURL(url);
                                 const enviroments = {
                                     colorfulClouds: new ColorfulClouds(parameters, Settings?.API?.ColorfulClouds?.Token || "Y2FpeXVuX25vdGlmeQ=="),
+                                    cwa: new CWA(parameters, Settings?.API?.CWA?.Token, Settings?.API?.CWA?.Host, Settings?.API?.CWA?.Datasets),
                                     qWeather: new QWeather(parameters, Settings?.API?.QWeather?.Token, Settings?.API?.QWeather?.Host),
                                     waqi: new WAQI(parameters, Settings?.API?.WAQI?.Token),
                                     country: parameters.country,
@@ -178,6 +180,10 @@ async function InjectCurrentWeather(currentWeather, Settings, enviroments) {
             newCurrentWeather = await enviroments.colorfulClouds.CurrentWeather();
             break;
         }
+        case "CWA": {
+            newCurrentWeather = await enviroments.cwa.WeatherNow();
+            break;
+        }
     }
     if (newCurrentWeather?.metadata) {
         newCurrentWeather.metadata = { ...currentWeather?.metadata, ...newCurrentWeather.metadata };
@@ -216,6 +222,10 @@ async function InjectForecastDaily(forecastDaily, Settings, enviroments) {
             newForecastDaily = await enviroments.colorfulClouds.Daily(dailysteps, begin);
             break;
         }
+        case "CWA": {
+            newForecastDaily = await enviroments.cwa.Daily();
+            break;
+        }
     }
     if (newForecastDaily?.metadata) {
         forecastDaily.metadata = { ...forecastDaily?.metadata, ...newForecastDaily.metadata };
@@ -252,6 +262,10 @@ async function InjectForecastHourly(forecastHourly, Settings, enviroments) {
             const hourlysteps = forecastHourly.hours?.length || 273;
             const begin = forecastHourly.hours?.[0]?.forecastStart || undefined;
             newForecastHourly = await enviroments.colorfulClouds.ForecastHourly(hourlysteps, begin);
+            break;
+        }
+        case "CWA": {
+            newForecastHourly = await enviroments.cwa.Hourly();
             break;
         }
     }
